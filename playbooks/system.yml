@@ -1,0 +1,29 @@
+- hosts: lamp_servers
+  become: yes
+  tasks:
+    - name: Update packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+    - name: Install base tools
+      apt:
+        name:
+          - git
+          - curl
+          - ufw
+          - python3-pymysql
+        state: present
+    - name: Set timezone
+      timezone:
+        name: "{{ timezone }}"
+    - name: Allow firewall ports
+      ufw:
+        rule: allow
+        port: "{{ item }}"
+      loop:
+        - 22
+        - 80
+        - 443
+    - name: Enable UFW
+      ufw:
+        state: enabled
